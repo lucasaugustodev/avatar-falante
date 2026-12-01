@@ -1,7 +1,7 @@
 import {apiFetch} from './api.js?v=6';
 
-export class ElevenTranscriber{
- prepare(){return Promise.resolve({device:'elevenlabs',model:'scribe_v2'});}
+export class AvatarTranscriber{
+ prepare(){return Promise.resolve({device:'servidor'});}
  async transcribe(file,signal){
   const started=performance.now();
   const response=await apiFetch('/api/transcribe',{

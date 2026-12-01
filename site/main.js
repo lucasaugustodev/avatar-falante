@@ -1,7 +1,7 @@
 import {mount} from '../assets/viewer.js?v=11';
 import {ConversationMicrophone,prepareMicrophone} from './microphone.js?v=7';
 import {apiFetch} from './api.js?v=6';
-import {ElevenTranscriber} from './transcriber.js?v=8';
+import {AvatarTranscriber} from './transcriber.js?v=9';
 
 const $=s=>document.querySelector(s);
 const MEMORY_KEY='lucas-portfolio-history-v1',VISIBLE_KEY='lucas-portfolio-visible-v1';
@@ -11,7 +11,7 @@ let audioPreparation=null;
 let introData=null,introAttempt=null,introCancelled=false;
 const introAudioURL=new URL('../assets/introduction.wav?v=3',import.meta.url).href;
 const introReady=fetch(new URL('../assets/introduction.json?v=3',import.meta.url)).then(response=>{if(!response.ok)throw Error('Apresentação indisponível.');return response.json();}).then(data=>{introData=data;return data;}).catch(()=>null);
-const transcriber=new ElevenTranscriber();
+const transcriber=new AvatarTranscriber();
 window.avatarApp={state,get viewer(){return view;},get history(){return history;},
  inspect:()=>({busy,voiceMode,microphoneActive:microphone?.stream?.active,recording:microphone?.listening?'recording':'inactive',micReady:microphone?.ready,micFrames:microphone?.frames,micRms:microphone?.rms,speechProbability:microphone?.probability,audioPaused:view?.audio.paused,audioTime:view?.audio.currentTime,audioState:view?.audio.state})};
 
@@ -44,7 +44,7 @@ function controls(){
  $('#stop').hidden=!(busy||view&&!view.audio.paused||state.introPhase==='starting');
  $('#voice-mode').setAttribute('aria-pressed',String(voiceMode));
  $('#voice-label').textContent=voiceMode?'Encerrar conversa':'Vamos conversar?';
- $('#voice-hint').textContent=voiceMode?(state.recognitionReady?'Pode falar. Eu continuo ouvindo depois de responder.':'Estou preparando tudo. Já vamos conversar.'):'Ative o microfone. O resto é uma conversa.';
+ $('#voice-hint').textContent=voiceMode?(state.recognitionReady?'Pode falar. Eu continuo ouvindo depois de responder.':'Estou preparando tudo. Já vamos conversar.'):'Ative o microfone para conversar. As respostas usam voz gerada por IA.';
  $('#mic-settings').hidden=!voiceMode;
  $('#chat-input').readOnly=busy;
  $('#chat-send').disabled=!state.ready||busy||!$('#chat-input').value.trim();
@@ -257,7 +257,7 @@ async function connectService(){
  }catch(exc){activity();error(exc.message);$('#reconnect').hidden=false;}
 }
 $('#reconnect').addEventListener('click',()=>{connectService();prepareAudio().catch(exc=>error(exc.message));});
-// Prepare microphone assets on arrival. Recognition runs through ElevenLabs.
+// Prepare microphone assets on arrival. Recognition runs on the server.
 prepareAudio().catch(()=>{});
 try{
  view=await mount($('#avatar'),new URL('../assets',import.meta.url).href);$('#loading').hidden=true;controls();
